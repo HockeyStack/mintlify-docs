@@ -6,47 +6,7 @@ description: "Updates to the HockeyStack Revenue Agents API."
 This page tracks user-visible changes to the Revenue Agents API. Each entry
 calls out anything you need to do if you are already integrated.
 
-<Update label="May 22, 2026" tags={["streaming", "conversations"]}>
-
-## SSE `tool_use` events now include `args` and cover client-side tools
-
-Two additive changes to the SSE stream emitted by
-`POST /deals/{dealId}/conversations/{cid}/messages` and
-`POST /companies/{companyId}/conversations/{cid}/messages` (when streaming is
-opted in via `Accept: text/event-stream` or `{ stream: true }`).
-
-### `tool_use` now carries `args`
-
-The `tool_use` event payload was previously `{ id, tool_name }`. It is now:
-
-```json
-{ "id": "…", "tool_name": "resolve_contact", "args": { "name": "Jane Doe" } }
-```
-
-`args` is the parsed JSON object the agent passed to the tool. If the agent
-emitted a non-JSON argument string, `args` is the raw string. If no arguments
-were captured, `args` is `null`. Existing fields are unchanged — readers that
-ignore unknown fields need no changes.
-
-### Client-side tools now stream `tool_use` and `tool_result`
-
-Some agent tools (for example `resolve_contact`) execute inside the request
-handler rather than on the agent platform. Previously these tools ran
-silently — the stream jumped from one `text_delta` to the next with no
-visible tool activity. They now emit the same `tool_use` and `tool_result`
-events with correlated `id`s as platform-executed tools, so a UI rendering
-tool steps will show every tool the agent invoked.
-
-The `tool_result` event still only carries `{ id }`; tool return values are
-not exposed in v1.
-
-### Action required
-
-None. Both changes are additive and backwards-compatible.
-
-</Update>
-
-<Update label="May 22, 2026" tags={["breaking", "conversations"]}>
+<Update label="May 22, 2026" tags={["breaking", "conversations", "streaming"]}>
 
 ## Async message jobs are the new default
 
@@ -97,7 +57,7 @@ Jobs are retained for **60 minutes while pending** and **15 minutes after a
 terminal state**, then return `404` with `resource.message_job_not_found`.
 Read the result before that window closes.
 
-### SSE streaming is unchanged
+### SSE streaming is unchanged transport-wise — events are richer
 
 Streaming callers opt in the same way as before:
 
@@ -107,6 +67,24 @@ Streaming callers opt in the same way as before:
 The streaming path still returns `200` with `text/event-stream` and emits the
 same `text_delta`, `tool_use`, `tool_result`, `done`, and `error` events.
 Streaming callers do not create a background job.
+
+Two additive event changes in this release:
+
+- **`tool_use` now carries `args`.** The payload was previously
+  `{ id, tool_name }`. It is now
+  `{ id, tool_name, args }`, where `args` is the parsed JSON object the
+  agent passed to the tool, the raw string if the agent emitted non-JSON,
+  or `null` if no arguments were captured.
+- **Client-side tools now stream `tool_use` and `tool_result`.** Some agent
+  tools (for example `resolve_contact`) execute inside the request handler
+  rather than on the agent platform. Previously these ran silently. They now
+  emit the same `tool_use` and `tool_result` events with correlated `id`s as
+  platform-executed tools, so a UI rendering tool steps will show every tool
+  the agent invoked. `tool_result` still only carries `{ id }`; tool return
+  values are not exposed in v1.
+
+Both are backwards-compatible — readers that ignore unknown fields need no
+changes.
 
 ### Action required
 
