@@ -71,6 +71,7 @@
             "pages": [
               "api/quickstart",
               "api/mcp-server",
+              "api/rate-limits",
               "api/changelog",
               {
                 "group": "Reference",
