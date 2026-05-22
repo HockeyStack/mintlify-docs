@@ -1,0 +1,85 @@
+---
+title: "Changelog"
+description: "Updates to the HockeyStack Revenue Agents API."
+---
+
+This page tracks user-visible changes to the Revenue Agents API. Each entry
+calls out anything you need to do if you are already integrated.
+
+<Update label="May 22, 2026" tags={["breaking", "conversations"]}>
+
+## Async message jobs are the new default
+
+`POST /deals/{dealId}/conversations/{cid}/messages` and
+`POST /companies/{companyId}/conversations/{cid}/messages` no longer block on
+the agent run. The endpoint returns `202` immediately with a job handle, and
+the agent runs in the background. Poll a new endpoint for the result.
+
+This unblocks long agent turns: the previous behavior held the HTTP request
+open for the entire run, which upstream proxies dropped at ~30 seconds even
+while the agent was still working.
+
+### What changed
+
+**Before**
+
+```http
+POST /deals/{dealId}/conversations/{cid}/messages
+→ 200 { conversation_id, messages: [...] }   # blocked until agent finished
+```
+
+**Now**
+
+```http
+POST /deals/{dealId}/conversations/{cid}/messages
+→ 202 {
+    job_id: "…",
+    conversation_id: "…",
+    status: "pending",
+    poll_url: "/api/revenue-agents/v1/deals/{dealId}/conversations/{cid}/messages/jobs/{job_id}"
+  }
+```
+
+Then poll until the job lands in a terminal state:
+
+```http
+GET /deals/{dealId}/conversations/{cid}/messages/jobs/{job_id}
+→ 200 { status: "pending" }                                          # keep polling
+→ 200 { status: "completed", result: { conversation_id, messages } } # done
+→ 200 { status: "failed", error: { code, category, message } }       # done
+```
+
+The poll endpoint is available for both deal and company conversations.
+
+### Job lifetime
+
+Jobs are retained for **60 minutes while pending** and **15 minutes after a
+terminal state**, then return `404` with `resource.message_job_not_found`.
+Read the result before that window closes.
+
+### SSE streaming is unchanged
+
+Streaming callers opt in the same way as before:
+
+- `Accept: text/event-stream` header, or
+- `{ stream: true }` in the request body.
+
+The streaming path still returns `200` with `text/event-stream` and emits the
+same `text_delta`, `tool_use`, `tool_result`, `done`, and `error` events.
+Streaming callers do not create a background job.
+
+### Action required
+
+If you previously read the response body inline from the POST, switch to the
+poll pattern:
+
+1. Send the POST and read `job_id` and `poll_url` from the `202` body.
+2. Poll `poll_url` on a 1–5 second interval.
+3. When `status` is `completed`, read `result.messages`. When `failed`, read
+   `error.code` (same `code` enum as the top-level error envelope) and
+   `error.category` (`permanent`, `transient`, or `rate_limited`).
+
+Polling consumes one read-pool point per call; the POST consumes one
+write-pool point. Both pools are unchanged.
+
+</Update>

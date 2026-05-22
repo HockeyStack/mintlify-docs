@@ -68,7 +68,15 @@
           },
           {
             "group": "API",
-            "openapi": "https://app.hockeystack.com/api/revenue-agents/v1/openapi.json"
+            "pages": [
+              "api/quickstart",
+              "api/mcp-server",
+              "api/changelog",
+              {
+                "group": "Reference",
+                "openapi": "https://app.hockeystack.com/api/revenue-agents/v1/openapi.json"
+              }
+            ]
           },
           {
             "group": "Release Notes",
