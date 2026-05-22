@@ -6,6 +6,46 @@ description: "Updates to the HockeyStack Revenue Agents API."
 This page tracks user-visible changes to the Revenue Agents API. Each entry
 calls out anything you need to do if you are already integrated.
 
+<Update label="May 22, 2026" tags={["streaming", "conversations"]}>
+
+## SSE `tool_use` events now include `args` and cover client-side tools
+
+Two additive changes to the SSE stream emitted by
+`POST /deals/{dealId}/conversations/{cid}/messages` and
+`POST /companies/{companyId}/conversations/{cid}/messages` (when streaming is
+opted in via `Accept: text/event-stream` or `{ stream: true }`).
+
+### `tool_use` now carries `args`
+
+The `tool_use` event payload was previously `{ id, tool_name }`. It is now:
+
+```json
+{ "id": "…", "tool_name": "resolve_contact", "args": { "name": "Jane Doe" } }
+```
+
+`args` is the parsed JSON object the agent passed to the tool. If the agent
+emitted a non-JSON argument string, `args` is the raw string. If no arguments
+were captured, `args` is `null`. Existing fields are unchanged — readers that
+ignore unknown fields need no changes.
+
+### Client-side tools now stream `tool_use` and `tool_result`
+
+Some agent tools (for example `resolve_contact`) execute inside the request
+handler rather than on the agent platform. Previously these tools ran
+silently — the stream jumped from one `text_delta` to the next with no
+visible tool activity. They now emit the same `tool_use` and `tool_result`
+events with correlated `id`s as platform-executed tools, so a UI rendering
+tool steps will show every tool the agent invoked.
+
+The `tool_result` event still only carries `{ id }`; tool return values are
+not exposed in v1.
+
+### Action required
+
+None. Both changes are additive and backwards-compatible.
+
+</Update>
+
 <Update label="May 22, 2026" tags={["breaking", "conversations"]}>
 
 ## Async message jobs are the new default
