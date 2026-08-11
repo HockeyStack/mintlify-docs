@@ -13,7 +13,6 @@
       {
         "tab": "Revenue Agents",
         "pages": [
-          "sales-agents/overview",
           {
             "group": "Configuration",
             "pages": [
@@ -31,10 +30,7 @@
           {
             "group": "Deals",
             "pages": [
-              "sales-agents/deals",
-              "sales-agents/deal-context",
-              "sales-agents/deal-agent",
-              "sales-agents/deal-task-generation"
+              "sales-agents/deals"
             ]
           },
           {
@@ -42,48 +38,15 @@
             "pages": [
               "sales-agents/companies",
               "sales-agents/signals",
-              "sales-agents/people",
-              "sales-agents/company-agent",
-              "sales-agents/company-prospecting-task-generation"
-            ]
-          },
-          {
-            "group": "Daily Workflow",
-            "pages": [
-              "sales-agents/tasks",
-              "sales-agents/meetings",
-              "sales-agents/team"
+              "sales-agents/people"
             ]
           },
           {
             "group": "Guides",
             "pages": [
-              "sales-agents/guides/test-and-iterate",
-              "sales-agents/guides/write-effective-prompts",
               "sales-agents/guides/write-effective-ai-properties",
               "sales-agents/guides/ai-property-examples",
-              "sales-agents/security-and-data",
-              "sales-agents/guides/agent-apis"
-            ]
-          },
-          {
-            "group": "API",
-            "pages": [
-              "api/quickstart",
-              "api/mcp-server",
-              "api/rate-limits",
-              "api/changelog",
-              {
-                "group": "Reference",
-                "openapi": "https://app.hockeystack.com/api/revenue-agents/v1/openapi.json"
-              }
-            ]
-          },
-          {
-            "group": "Release Notes",
-            "icon": "rocket-launch",
-            "pages": [
-              "apr-22-2026"
+              "sales-agents/security-and-data"
             ]
           }
         ]
